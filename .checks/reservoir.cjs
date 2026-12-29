@@ -1,0 +1,44 @@
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true});
+ try{
+ const page=await b.newPage({viewport:{width:390,height:844},locale:'zh-CN',timezoneId:'Asia/Shanghai'});
+ const errs=[];page.on('pageerror',e=>errs.push(e.message));
+ page.setDefaultTimeout(3500);
+ await page.clock.install({time:new Date('2026-12-29T02:00:00Z')});
+ await page.clock.pauseAt(new Date('2026-12-29T02:01:00Z'));
+ await page.goto(pathToFileURL(path.resolve('晴日历.html')).href);
+ const qs=s=>page.locator(s);
+ const pos=async s=>{const r=await qs(s).boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
+ const tick=ms=>page.clock.runFor(ms);
+ const pixels=()=>qs('#water-thread').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(n=>n>0));
+ const tap=async s=>page.mouse.click(...await pos(s));
+ const nav='[data-tab=calendar]';
+ await tick(16);assert.equal(await pixels(),false);assert.equal(await qs('#dock .water-lens').count(),1);
+ await tick(2000);assert.equal(await pixels(),false);assert.equal(await qs('.date-lens,.flying,.wet-print').count(),0);
+ await tap('[aria-current=date]');await tick(280);assert.equal(await pixels(),true);assert.equal(await qs('.flying').count(),1);
+ await tick(1250);assert.equal(await pixels(),false);assert.equal(await qs('.days .water-lens').count(),1);
+ await tap(nav);await tick(1100);
+ const [x,y]=await pos(nav);
+ const top=(await qs('#dock').boundingBox()).y;
+ await page.mouse.move(x,y);await page.mouse.down();
+ await page.mouse.move(x,top-58,{steps:10});await tick(180);
+ assert.equal(await pixels(),true);await page.mouse.move(x,y,{steps:6});await page.mouse.up();await tick(1320);
+ assert.equal(await pixels(),false);assert.equal(await qs('#dock .water-lens').count(),1);
+ await tap('[data-do=settings]');await tick(250);
+ await qs('[data-opt=singleDrop]').evaluate(b=>b.click());
+ await tick(285);assert.equal(await qs('.water-lens').count(),2);assert.equal(await qs('.flying').count(),1);
+ await tick(1100);assert.equal(await qs('.date-lens').count(),1);assert.equal(await qs('.dock-lens').count(),1);assert.equal(await pixels(),false);
+ await qs('[data-opt=singleDrop]').evaluate(b=>b.click());
+ await qs('[data-do=close]').evaluate(b=>b.click());
+ await tick(1400);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await tick(20);
+ assert.equal(await qs('.dock-lens').count(),1);assert.equal(await pixels(),false);
+ await tap('[data-date="2026-12-28"]');await tick(600);
+ assert.equal(await qs('.wet-print').count(),0);
+ assert.equal(await qs('[aria-current=date] .today-ring').count(),1);
+ assert.deepEqual(errs,[]);
+ console.log('Pool emergence, drag, retreat, alternate mode, motion reduction passed.');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e.message,e.stack?.split('\n').slice(1,3));process.exitCode=1});

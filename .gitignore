@@ -1,0 +1,12 @@
+# 保留校验脚本，忽略本地截图、录制和临时数据
+/.checks/*
+!/.checks/*.cjs
+node_modules/
+playwright-report/
+test-results/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini

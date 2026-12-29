@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#98d5f7">
+  <title>晴日历</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/lunar.js"></script>
+  <script defer src="./art.js"></script>
+  <script defer src="./paper.js"></script>
+  <script defer src="./glass.js"></script>
+  <script defer src="./water-physics.js"></script>
+  <script defer src="./pool.js"></script>
+  <script defer src="./date-glass.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./search.js"></script>
+  <script defer src="./main.js"></script>
+  <link rel="stylesheet" href="./views.css">
+  <link rel="stylesheet" href="./search.css">
+</head>
+<body>
+  <div id="landscape" aria-hidden="true"><img id="wallpaper" src="./assets/meadow.png" alt=""></div>
+  <header class="top">
+    <button class="brand" data-do="home" aria-label="晴日历，回到今天"></button>
+    <div class="tools">
+      <div id="quick-search" role="search" aria-label="日历搜索">
+        <div class="search-bar">
+          <button type="button" data-do="search" aria-label="搜索日程和纪念日" title="搜索" data-icon="search" aria-expanded="false" aria-controls="query results"></button>
+          <input id="query" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索日程、纪念日" aria-label="搜索日程、纪念日、日期或备注" aria-controls="results" disabled>
+          <button type="button" id="search-reset" data-icon="close" aria-label="收起搜索" disabled></button>
+        </div>
+        <div id="results" hidden>
+          <div id="search-summary" role="status" aria-live="polite"></div>
+          <div id="search-matches"></div>
+        </div>
+      </div>
+      <button data-do="settings" aria-label="日历设置" title="设置" data-icon="settings"></button>
+    </div>
+  </header>
+  <main>
+    <div id="notebook">
+      <div id="binding" aria-hidden="true"></div>
+      <div id="cat" aria-hidden="true"></div>
+      <section id="paper" aria-label="日历本">
+        <div id="design" aria-hidden="true"></div>
+        <div id="page"></div>
+      </section>
+    </div>
+  </main>
+  <nav aria-label="主导航" id="dock">
+    <div id="lens" class="water-lens" aria-hidden="true"><canvas></canvas></div>
+    <button data-tab="calendar" aria-current="page"><span data-icon="calendar">日历</span></button>
+    <button data-tab="agenda"><span data-icon="agenda">日程</span></button>
+    <button data-tab="anniversary"><span data-icon="heart">纪念日</span></button>
+    <button data-tab="theme"><span data-icon="palette">装扮</span></button>
+  </nav>
+  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
